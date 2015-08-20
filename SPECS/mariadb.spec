@@ -152,7 +152,7 @@
 # Make long macros shorter
 %global sameevr   %{epoch}:%{version}-%{release}
 %global compatver 10.0
-%global bugfixver 17
+%global bugfixver 20
 
 %if 0%{?scl:1}
 %global scl_upper %{lua:print(string.upper(string.gsub(rpm.expand("%{scl}"), "-", "_")))}
@@ -160,7 +160,7 @@
 
 Name:             %{?scl_prefix}mariadb
 Version:          %{compatver}.%{bugfixver}
-Release:          9%{?with_debug:.debug}%{?dist}
+Release:          1%{?with_debug:.debug}%{?dist}
 Epoch:            1
 
 Summary:          A community developed branch of MySQL
@@ -199,7 +199,6 @@ Patch2:           %{pkgnamepatch}-install-test.patch
 Patch3:           %{pkgnamepatch}-s390-tsc.patch
 Patch4:           %{pkgnamepatch}-logrotate.patch
 Patch5:           %{pkgnamepatch}-file-contents.patch
-Patch6:           %{pkgnamepatch}-dh1024.patch
 Patch7:           %{pkgnamepatch}-scripts.patch
 Patch8:           %{pkgnamepatch}-install-db-sharedir.patch
 Patch9:           %{pkgnamepatch}-ownsetup.patch
@@ -212,7 +211,6 @@ Patch31:          %{pkgnamepatch}-string-overflow.patch
 Patch32:          %{pkgnamepatch}-basedir.patch
 Patch33:          %{pkgnamepatch}-covscan-signexpr.patch
 Patch34:          %{pkgnamepatch}-covscan-stroverflow.patch
-Patch36:          %{pkgnamepatch}-ssltest.patch
 Patch37:          %{pkgnamepatch}-notestdb.patch
 
 # Patches specific for scl
@@ -563,7 +561,6 @@ MariaDB is a community developed branch of MySQL.
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
-%patch6 -p1
 %patch7 -p1
 %patch8 -p1
 %patch9 -p1
@@ -574,7 +571,6 @@ MariaDB is a community developed branch of MySQL.
 %patch32 -p1
 %patch33 -p1
 %patch34 -p1
-%patch36 -p1
 %patch37 -p1
 
 # removing bundled cmd-line-utils is now disabled
@@ -939,14 +935,13 @@ export MTR_BUILD_THREAD=%{__isa_bits}
 # manually.  Nonstandard options chosen are:
 # --force to continue tests after a failure
 # no retries please
-# test SSL with --ssl
 # skip tests that are listed in rh-skipped-tests.list
 # avoid redundant test runs with --binlog-format=mixed
 # increase timeouts to prevent unwanted failures during mass rebuilds
 (
   set -e
   cd mysql-test
-  perl ./mysql-test-run.pl --force --retry=0 --ssl \
+  perl ./mysql-test-run.pl --force --retry=0 \
 %if ! %{check_testsuite}
     --skip-test-list=rh-skipped-tests.list \
 %endif
@@ -1285,6 +1280,10 @@ fi
 %endif
 
 %changelog
+* Tue Jul 28 2015 Jakub Dorňák <jdornak@redhat.com> - 1:10.0.20-1
+- Rebase to version 10.0.20
+  Resolves: #1247029
+
 * Thu Apr 23 2015 Honza Horak <hhorak@redhat.com> - 1:10.0.17-9
 - Define context for pid file dir explicitely
   Resolves: #1207113
